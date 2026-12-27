@@ -1,0 +1,23 @@
+# Из корня проекта: docker compose -f docker/compose.yaml up -d --build
+name: exp-agent
+
+services:
+  pi:                   # образ-основа, контейнер не запускается
+    build: ./pi
+    image: exp-pi
+    scale: 0
+
+  agent:
+    build:
+      context: ..       # корень проекта
+      dockerfile: docker/agent/Dockerfile
+      additional_contexts:
+        pi: service:pi  # FROM pi в Dockerfile
+    image: exp-agent
+    # BOT_TOKEN и CLAUDE_CODE_OAUTH_TOKEN (или ключ другого провайдера) берутся из .env
+    env_file: ../.env
+    volumes:
+      - ../logs:/app/logs        # владелец бота и логи прогонов
+      - ../skills:/app/skills    # навыки
+    restart: unless-stopped
+    init: true

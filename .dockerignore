@@ -1,0 +1,7 @@
+*
+!config.py
+!requirements.txt
+!agent
+!tests
+!skills
+**/__pycache__
