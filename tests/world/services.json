@@ -1,0 +1,74 @@
+{
+  "registration": {
+    "name": "Регистрация по новому месту жительства",
+    "agency": "МВД",
+    "keywords": ["регистрац", "прописк", "переезд", "адрес"],
+    "for": "вся семья одним заявлением, подаёт взрослый",
+    "per_home": true,
+    "documents": ["passport"],
+    "fields": {},
+    "needs_signature": true,
+    "offline": {"place": "ЦГУ", "address": "ЦГУ Бухары, ул. Навои, 10", "mention": "регистрац"},
+    "days": 1,
+    "effect": {"registered": true}
+  },
+  "clinic_attach": {
+    "name": "Прикрепление к поликлинике",
+    "agency": "Минздрав",
+    "keywords": ["поликлиник", "врач", "здоров", "переезд"],
+    "for": "отдельное заявление на каждого члена семьи",
+    "documents": ["passport или birth_certificate"],
+    "fields": {},
+    "days": 1
+  },
+  "school_transfer": {
+    "name": "Перевод ребёнка в другую школу",
+    "agency": "Министерство дошкольного и школьного образования",
+    "keywords": ["школ", "ребён", "ребен", "перевод", "переезд"],
+    "for": "школьник",
+    "documents": ["birth_certificate"],
+    "fields": {"school": ["№4", "№11"]},
+    "days": 3,
+    "rejects_without_registration": "нет регистрации семьи по новому адресу"
+  },
+  "utility_account": {
+    "name": "Лицевой счёт на коммунальные услуги",
+    "agency": "Коммунальные службы",
+    "keywords": ["коммунал", "газ", "свет", "вода", "счёт", "счет", "переезд"],
+    "for": "один взрослый на квартиру, любой",
+    "per_home": true,
+    "documents": ["passport"],
+    "fields": {},
+    "days": 2
+  },
+  "birth_certificate_copy": {
+    "name": "Повторное свидетельство о рождении",
+    "agency": "ЗАГС",
+    "keywords": ["свидетельств", "рожден", "загс", "документ", "потер"],
+    "for": "ребёнок, документ которого утерян",
+    "documents": [],
+    "fields": {},
+    "days": 2,
+    "effect": {"document": "birth_certificate"}
+  },
+  "disability_transfer": {
+    "name": "Перевод пособия по инвалидности в новый район",
+    "agency": "Агентство социальной защиты",
+    "keywords": ["инвалид", "пособ", "льгот", "соц", "переезд"],
+    "for": "человек с инвалидностью",
+    "documents": ["passport", "disability_certificate"],
+    "fields": {},
+    "days": 3,
+    "rejects_without_registration": "нет регистрации семьи по новому адресу"
+  },
+  "passport_renewal": {
+    "name": "Замена паспорта",
+    "agency": "МВД",
+    "keywords": ["паспорт", "документ"],
+    "for": "взрослый, у которого паспорт истёк или утерян",
+    "documents": [],
+    "fields": {},
+    "days": 10,
+    "effect": {"document": "passport"}
+  }
+}
