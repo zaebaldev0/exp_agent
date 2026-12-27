@@ -3,10 +3,11 @@ import threading
 import time
 import unittest
 
+from agent.bot import handle, pair
 from agent.case import Case
 from agent.ports import Refused
 from agent.telegram import TelegramHuman, pieces, to_html
-from tests.bot import Session, handle, pair
+from tests.bot import WorldSession
 from tests.world.world import World
 
 
@@ -63,7 +64,7 @@ class TelegramTest(unittest.TestCase):
         self.assertEqual((world.sent, case.declined), ([], []))
 
     def test_strangers_are_ignored(self):
-        session = Session(self.human)
+        session = WorldSession(self.human)
         handle(session, self.api, 7, {'message': {'chat': {'id': 8}, 'text': 'привет'}})
         handle(session, self.api, 7, {'callback_query': {'id': '1', 'from': {'id': 8}, 'data': 'skip'}})
         self.assertTrue(session.jobs.empty())
@@ -81,7 +82,7 @@ class TelegramTest(unittest.TestCase):
         def run(model, case, reason, transcript, meter):
             case.schedule(2, 'проверить')
             return 'Оформите регистрацию в ЦГУ.'
-        session = Session(self.human, run=run)
+        session = WorldSession(self.human, run=run)
         session.step('Человек пишет: помоги')
         session.skip()
         self.assertTrue(session.world.home['registered'])
@@ -92,13 +93,13 @@ class TelegramTest(unittest.TestCase):
             if reason == 'подать':
                 case.services.submit('clinic_attach', 'rustam', {})
             return 'Ответ.'
-        session = Session(self.human, run=run)
+        session = WorldSession(self.human, run=run)
         for reason, count in (('ничего', 0), ('подать', 1), ('ничего', 1)):
             session.step(reason)
             self.assertEqual(str(self.api.calls).count('Заявления'), count)
 
     def test_situation_is_chosen_by_button(self):
-        session = Session(self.human)
+        session = WorldSession(self.human)
         session.text('/new')
         rows = self.api.sent()[-1]['reply_markup']['inline_keyboard']
         self.assertEqual([len(row) for row in rows], [1] * 7)
@@ -108,6 +109,24 @@ class TelegramTest(unittest.TestCase):
         session.busy = True
         self.assertEqual(session.button('task:T1'), 'Агент ещё работает')
         self.assertIn('zarina', session.world.home['people'])
+
+    def test_start_greets_and_shows_menu(self):
+        WorldSession(self.human).text('/start')
+        self.assertIn('Тестовый режим', self.api.sent()[0]['text'])
+        self.assertIn('Выбери ситуацию', self.api.sent()[1]['text'])
+
+    def test_worker_thread_runs_agent_on_message(self):
+        reasons, ran = [], threading.Event()
+
+        def run(model, case, reason, transcript, meter):
+            reasons.append(reason)
+            ran.set()
+            return 'Ответ.'
+        session = WorldSession(self.human, run=run)
+        threading.Thread(target=session.work, daemon=True).start()
+        session.text('помоги')
+        self.assertTrue(ran.wait(5))
+        self.assertEqual(reasons, ['Человек пишет: помоги'])
 
     def test_formatting(self):
         self.assertEqual(to_html('## **Итог**\n**A** <b> `x`'), '<b>Итог</b>\n<b>A</b> &lt;b&gt; <code>x</code>')

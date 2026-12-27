@@ -182,7 +182,13 @@ def solve(model, case, reason, transcript, meter):
         return not meter.exhausted()
 
     with serve(case) as url:
-        mcp = {"assistant": {"url": url, "exposure": "direct", "timeout": 600}}
+        mcp = {
+            "assistant": {
+                "url": url,
+                "exposure": "direct",
+                "timeout": 600.0,
+            },
+        }
         with pi(model, prompt, message, ["--tools", "mcp__assistant__*"], mcp) as run:
             messages, late = execute(*run, on_message)
     transcript.append("\n===== pi =====\n" + "\n".join(show(m) for m in messages))
@@ -197,4 +203,7 @@ def solve(model, case, reason, transcript, meter):
         return f"Ответа нет: {reason}"
     if last.get("errorMessage"):  # сбой поставщика, а не решение агента
         raise RuntimeError(f"Модель недоступна: {last['errorMessage']}")
-    return "".join(p["text"] for p in last["content"] if p["type"] == "text") or "Ответа нет."
+    return (
+        "".join(p["text"] for p in last["content"] if p["type"] == "text")
+        or "Ответа нет."
+    )
