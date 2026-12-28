@@ -14,10 +14,10 @@ services:
       additional_contexts:
         pi: service:pi  # FROM pi в Dockerfile
     image: exp-agent
-    # BOT_TOKEN и CLAUDE_CODE_OAUTH_TOKEN (или ключ другого провайдера) берутся из .env
+    # BOT_TOKEN, OWNER_ID и CLAUDE_CODE_OAUTH_TOKEN (или ключ другого провайдера) берутся из .env
     env_file: ../.env
     volumes:
-      - ../logs:/app/logs        # владелец бота и логи прогонов
+      - ../logs:/app/logs        # логи прогонов
       - ../skills:/app/skills    # навыки
     restart: unless-stopped
     init: true

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+OWNER_ID = int(os.getenv("OWNER_ID") or 0)  # номер владельца в Telegram, остальным бот не отвечает
 
 # Модель для pi: «провайдер/модель», список — pi --list-models. Ключи и входы — в самом pi
 # (/login) или в .env, например OPENROUTER_API_KEY. Сменить модель: MODEL=... в .env.

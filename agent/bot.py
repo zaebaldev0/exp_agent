@@ -5,7 +5,6 @@
 
 import logging
 import queue
-import secrets
 import threading
 import time
 
@@ -15,7 +14,6 @@ from agent.case import Case
 from agent.skills import Library
 from agent.telegram import Api, TelegramHuman
 
-OWNER = config.ROOT / "logs" / "bot-owner"
 log = logging.getLogger("bot")
 
 
@@ -113,15 +111,6 @@ class Session:
             done.wait(5)
 
 
-def pair(update, code):
-    """Чат владельца, если это личное сообщение с одноразовым кодом."""
-    message = update.get("message") or {}
-    chat = message.get("chat") or {}
-    if chat.get("type") == "private" and message.get("text") == f"/start {code}":
-        return chat["id"]
-    return None
-
-
 def updates(api):
     """Бесконечный поток событий из Telegram."""
     offset = 0
@@ -159,26 +148,14 @@ def serve(make_session):
     )
     if not config.BOT_TOKEN:
         raise SystemExit("Нет BOT_TOKEN в .env")
+    if not config.OWNER_ID:
+        raise SystemExit("Нет OWNER_ID в .env: это твой номер в Telegram, его покажет @userinfobot")
     api = Api(config.BOT_TOKEN)
-    stream = updates(api)
-    first = not OWNER.exists()
-    if first:
-        code = secrets.token_urlsafe(16)
-        print(
-            f"Привязка: https://t.me/{api('getMe')['username']}?start={code}",
-            flush=True,
-        )
-        chat = next(filter(None, (pair(u, code) for u in stream)))
-        OWNER.parent.mkdir(exist_ok=True)
-        OWNER.write_text(str(chat))
-    owner = int(OWNER.read_text())
-    session = make_session(TelegramHuman(api, owner))
-    if first:
-        session.hello()
+    session = make_session(TelegramHuman(api, config.OWNER_ID))
     print("Бот работает", flush=True)
     threading.Thread(target=session.work, daemon=True).start()
-    for update in stream:
+    for update in updates(api):
         try:
-            handle(session, api, owner, update)
+            handle(session, api, config.OWNER_ID, update)
         except RuntimeError as error:
             log.error("%s", error)

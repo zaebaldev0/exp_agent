@@ -49,8 +49,9 @@ Claude по подписке: `claude auth login` и `pi install npm:pi-claude-b
 .venv/bin/python -m agent.skills reject имя "причина"      # отключить
 ```
 
-Бот в Telegram на виртуальном мире (`BOT_TOKEN` в `.env`). При первом запуске печатает
-одноразовую ссылку: кто по ней зашёл, тот владелец, остальным бот не отвечает.
+Бот в Telegram на виртуальном мире. В `.env` нужны `BOT_TOKEN` и `OWNER_ID` — твой номер
+в Telegram, его покажет @userinfobot. Остальным бот не отвечает. Перед первым запуском открой
+бота и нажми «Старт»: сам он написать первым не может.
 
 ```bash
 .venv/bin/python -m tests.bot
@@ -64,7 +65,7 @@ Claude по подписке: `claude auth login` и `pi install npm:pi-claude-b
 
 ```bash
 docker compose -f docker/compose.yaml up -d --build
-docker compose -f docker/compose.yaml logs agent     # при первом запуске здесь ссылка для привязки
+docker compose -f docker/compose.yaml logs agent
 docker compose -f docker/compose.yaml down
 ```
 

@@ -3,7 +3,7 @@ import threading
 import time
 import unittest
 
-from agent.bot import handle, pair
+from agent.bot import handle
 from agent.case import Case
 from agent.ports import Refused
 from agent.telegram import TelegramHuman, pieces, to_html
@@ -71,12 +71,6 @@ class TelegramTest(unittest.TestCase):
         self.assertEqual(self.api.calls, [])
         handle(session, self.api, 7, {'message': {'chat': {'id': 7}, 'text': 'привет'}})
         self.assertEqual(session.jobs.get_nowait(), 'Человек пишет: привет')
-
-    def test_pairing_needs_the_code_in_private_chat(self):
-        message = lambda text, kind='private': {'message': {'chat': {'id': 7, 'type': kind}, 'text': text}}
-        self.assertEqual(pair(message('/start abc'), 'abc'), 7)
-        self.assertIsNone(pair(message('/start'), 'abc'))
-        self.assertIsNone(pair(message('/start abc', 'group'), 'abc'))
 
     def test_run_answers_and_offers_to_skip_time(self):
         def run(model, case, reason, transcript, meter):
